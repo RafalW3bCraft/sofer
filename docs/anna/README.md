@@ -34,6 +34,7 @@ Practice history uses Anna app-scoped storage, not browser localStorage. It reco
 - Current official CLI 0.1.69 strict validation passed (manifest schema 4; dispatcher schema 0.36.0).
 - Six Node tests passed: trusted-context rejection, input bounds, canonical grounding, references/field validation, deterministic grading, failures and actual stdio protocol with an explicitly mocked sampling reply.
 - Official local runtime 0.2.0a39 with `--no-llm`: real Executa grading and app storage passed; AI-disabled error recovery, clear history, lesson navigation and mobile layout passed. This harness stores data in memory and is not production persistence evidence.
+- Public branch source is at `acc8b5a4f5239391613dc5375f4f5f05c3d86f85`; GitHub Actions run `45988326023` passed the Node 24 curriculum, strict validation, six-test and official no-LLM harness workflow.
 - Native mobile support is declared in `ui.form_factors`; the harness initially correctly refused a mobile switch before that declaration was added.
 - A browser confirmation dialog was blocked by the iframe sandbox; replaced with inline confirmation and verified.
 - Local package audit: zero findings at installation.
