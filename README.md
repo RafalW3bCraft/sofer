@@ -2,7 +2,7 @@
 
 sofer is a guest-first, React learning app for beginner Modern Standard Arabic. Learners read reviewed sentences, inspect word-level meaning and grammar, answer fixed comprehension questions, and practice vocabulary and sentence reconstruction. An optional Firebase AI Logic tutor can explain trusted lesson content using on-device or cloud inference when the Firebase project is configured.
 
-This repository predates the Firebase Hybrid AI Hackathon submission period. See [the baseline](docs/hybrid-2026/BASELINE.md) and [existing-work disclosure](docs/hybrid-2026/EXISTING_WORK_DISCLOSURE.md).
+This repository predates the Firebase Hybrid AI Hackathon submission period. See [existing-work disclosure](docs/hybrid-2026/EXISTING_WORK_DISCLOSURE.md).
 
 ## Requirements and local setup
 
@@ -16,7 +16,7 @@ npm --prefix server ci
 npm run dev
 ```
 
-Open <http://127.0.0.1:5173/>. Guest lessons work without Firebase credentials. To enable Firebase AI, optional sign-in, and Firestore sync, copy `.env.example` to the repository root `.env`, fill in the existing Firebase Web app configuration and reCAPTCHA Enterprise site key, then follow [Firebase setup](docs/hybrid-2026/FIREBASE_SETUP.md). Do not commit `.env` or a service-account credential. Real AI use also needs the project's Firebase AI Logic provider/model access and App Check configuration.
+Open <http://127.0.0.1:5173/>. Guest lessons work without Firebase credentials. To enable Firebase AI, optional sign-in, and Firestore sync, copy `.env.example` to the repository root `.env`, fill in the existing Firebase Web app configuration and reCAPTCHA Enterprise site key, then follow [Firebase setup and deployment](docs/hybrid-2026/DEPLOYMENT.md). Do not commit `.env` or a service-account credential. Real AI use also needs the project's Firebase AI Logic provider/model access and App Check configuration.
 
 For production-style local build and preview:
 
@@ -25,7 +25,11 @@ npm run build
 npm start
 ```
 
-Firebase Hosting, Firestore rules, and emulator configuration are prepared in `firebase.json` and `firestore.rules`. They have not been deployed. The Hosting dictionary rewrite expects a separately configured Cloud Run service named `sofer-api` in `us-central1`.
+Production is live at **https://aisofer.tech**. Firebase deployment files live in `firebase/` (`firebase.json`, `firestore.rules`, `.firebaserc`). The release includes a same-origin Dictionary UI and an App Check protected Cloud Run/PostgreSQL API; see its [operations runbook](docs/runbooks/DICTIONARY_BACKEND.md). See [deployment evidence](docs/hybrid-2026/EVIDENCE.md) for the exact live status.
+
+Community provides public learner discussions with authenticated posting, replies, reporting and message removal. Messenger provides two-member realtime conversations, contact codes and blocking. User-written content is separate from reviewed curriculum. See [social operations and limits](docs/community/OPERATIONS.md).
+
+Documentation is under [docs/](docs/INDEX.md), including [development and verification](docs/DEVELOPMENT.md). Application code remains in `client/`, `server/` and `shared/`; tests in `tests/`; reusable tooling in `scripts/`. Anna is developed in a separate branch/worktree to protect the Firebase release.
 
 ## Learning content and features
 
@@ -43,6 +47,8 @@ Firebase Hosting, Firestore rules, and emulator configuration are prepared in `f
 npm run validate:lessons
 npm run validate:alphabet
 npm run check
+npm run test:rules
+npm run test:social
 npm test
 npm run build
 npx playwright install chromium  # first time only
@@ -50,22 +56,19 @@ npm run test:e2e
 npm run hygiene
 ```
 
-See [the current test report](docs/hybrid-2026/TEST_REPORT.md) for outcomes and skipped external integration checks. Unit doubles are not real Firebase inference evidence.
+See [the current test report](docs/submissions/firebase-2026/TEST_REPORT.md) for outcomes and skipped external integration checks. Unit doubles are not real Firebase inference evidence.
 
-## Technical and release documentation
+## Release and submission
 
-- [Architecture](docs/hybrid-2026/ARCHITECTURE.md)
-- [Firebase project setup](docs/hybrid-2026/FIREBASE_SETUP.md)
-- [On-device model setup](docs/hybrid-2026/LOCAL_MODEL_SETUP.md)
-- [Deployment preparation](docs/hybrid-2026/DEPLOYMENT.md)
-- [Security review](docs/hybrid-2026/SECURITY_REVIEW.md)
-- [Evidence ledger](docs/hybrid-2026/EVIDENCE.md)
-- [Demo script draft](docs/hybrid-2026/DEMO_SCRIPT.md)
-- [Submission checklist](docs/hybrid-2026/SUBMISSION_CHECKLIST.md)
-- [Industry and hackathon readiness audit](docs/hybrid-2026/INDUSTRY_AND_READINESS_AUDIT.md)
-- [ECC setup](docs/hybrid-2026/ECC_SETUP.md)
+- [Documentation index](docs/INDEX.md)
+- [Architecture and trust boundaries](docs/hybrid-2026/ARCHITECTURE.md)
+- [Deployment and domain](docs/hybrid-2026/DEPLOYMENT.md)
+- [Current status and evidence](docs/hybrid-2026/STATUS.md)
+- [Submission gate and remaining owner actions](docs/submissions/firebase-2026/FINAL_RELEASE_GATE.md)
+- [Devpost draft](docs/submissions/firebase-2026/DEVPOST_SUBMISSION.md)
+- [Demo script](docs/submissions/firebase-2026/VIDEO_SCRIPT.md)
 
-Firebase project setup, real cloud/on-device inference, Arabic review, production deployment, and public demo-video URL remain unverified or owner-dependent. No deployment or publication has been performed.
+Hosting, the Dictionary backend, App Check, account/progress integration and social features are live verified. The one authorized production cloud-inference request reached Firebase AI Logic on November 27 but returned HTTP 429, so it is evidence of the request boundary and safe fallback rather than a successful model answer. Genuine on-device AI, qualified review of draft Arabic content, the public demo video and contest acceptance remain unverified. See the evidence ledger for the precise tested release.
 
 ## License
 

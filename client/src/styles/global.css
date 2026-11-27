@@ -14,6 +14,49 @@
     U+FE76-FEFC;
 }
 
+.dictionary-search {
+  display: grid;
+  gap: 0.5rem;
+  margin: 1.5rem 0;
+  max-width: 46rem;
+}
+
+.dictionary-search__row {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.dictionary-search__row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.dictionary-results {
+  display: grid;
+  gap: 1rem;
+}
+
+.dictionary-entry {
+  display: grid;
+  grid-template-columns: minmax(8rem, 0.7fr) minmax(12rem, 1.3fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.dictionary-entry h2 {
+  font-family: var(--font-arabic);
+  font-size: 2rem;
+  margin: 0;
+}
+
+@media (max-width: 36rem) {
+  .dictionary-search__row,
+  .dictionary-entry {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+}
+
 * { box-sizing: border-box; }
 
 html, body {
@@ -632,6 +675,7 @@ summary:focus-visible {
 }
 
 .notice--error { border-left-color: var(--color-error); }
+.notice a { color: var(--color-accent-strong); font-weight: 600; }
 .settings-page { max-width: 42rem; margin-inline: auto; }
 .settings-card {
   display: flex;
@@ -670,7 +714,7 @@ summary:focus-visible {
 @media (max-width: 420px) { .ai-tutor__controls { grid-template-columns: 1fr; } }
 
 /* Mobile */
-@media (max-width: 600px) {
+@media (max-width: 1000px) {
   .site-header__inner {
     padding: var(--space-3);
   }
@@ -718,7 +762,7 @@ summary:focus-visible {
   }
 }
 
-@media (min-width: 601px) {
+@media (min-width: 1001px) {
   details.site-menu { display: none; }
 }
 
@@ -753,3 +797,41 @@ summary:focus-visible {
   .home-section-heading > .home-text-link { padding-top: 0; }
   .home-hero__actions { align-items: flex-start; flex-direction: column; gap: .9rem; }
 }
+
+/* Keep presentation compatible with the production style-src 'self' policy. */
+.text-soft { color: var(--color-text-soft); }
+.question__heading { font-size: 1.1rem; margin: 0; }
+.question__feedback--correct { border-left-color: var(--color-success); }
+.question__feedback--incorrect { border-left-color: var(--color-error); }
+.inline-actions { display: inline-flex; gap: var(--space-2); }
+.progress-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--space-3); }
+.alphabet-cell__listen { min-height: 32px; padding: 4px 8px; font-size: 0.85rem; }
+.alphabet-cell__audio-status { font-size: 0.75rem; color: var(--color-text-soft); }
+.diacritic-glyph { font-family: var(--font-arabic); font-size: 1.5rem; margin-right: var(--space-2); }
+
+/* Community and private conversations share the existing Sofer design tokens. */
+.social-page { max-width: 1000px; }
+.social-page__heading { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-3); }
+.social-page__heading h1, .social-page__heading h2 { margin-block: var(--space-2); }
+.social-page .eyebrow { color: var(--color-text-soft); margin-bottom: 0; }
+.social-feed { display: grid; gap: var(--space-3); margin-block: var(--space-4); }
+.social-post { border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: var(--space-4); background: var(--color-surface); min-width: 0; }
+.social-post header, .social-post__actions, .social-composer__footer { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3); justify-content: space-between; }
+.social-post header small { color: var(--color-text-soft); }
+.social-post__text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.social-post__actions { justify-content: flex-start; }
+.social-composer { display: grid; gap: var(--space-2); padding-block: var(--space-4); }
+.social-composer label, .social-contact label { display: grid; gap: var(--space-2); }
+.social-composer textarea, .social-contact input { width: 100%; min-width: 0; }
+.social-empty { padding: var(--space-4); border: 1px dashed var(--color-border); border-radius: var(--radius-md); }
+.social-contact { display: flex; align-items: end; flex-wrap: wrap; gap: var(--space-3); margin-block: var(--space-4); }
+.social-contact label { flex: 1 1 240px; }
+.messenger-layout { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(0, 3fr); gap: var(--space-4); margin-block: var(--space-4); }
+.messenger-list { display: flex; flex-direction: column; gap: var(--space-2); }
+.messenger-list h2 { font-size: 1.1rem; }
+.messenger-list button { overflow-wrap: anywhere; text-align: start; }
+.messenger-list button[aria-pressed="true"] { outline: 2px solid var(--color-accent); }
+.messenger-chat { min-width: 0; }
+@media (max-width: 700px) { .messenger-layout { grid-template-columns: 1fr; } .social-post { padding: var(--space-3); } }
+
+@media (min-width: 601px) and (max-width: 1000px) { .site-menu { position: relative; } details.site-menu ul { position: absolute; right: 0; width: 240px; padding: 12px; background: var(--color-surface); border: 1px solid var(--color-border); z-index: 20; } }

@@ -86,11 +86,7 @@ export default function Progress() {
           </p>
         )}
       <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))",
-          gap: "var(--space-3)",
-        }}
+        className="progress-stats"
       >
         <div className="progress-stat">
           <span className="progress-stat__value">{completedCount}</span>
@@ -146,7 +142,7 @@ export default function Progress() {
 
       <div>
         {resetting ? (
-          <span style={{ display: "inline-flex", gap: "var(--space-2)" }}>
+          <span className="inline-actions">
             <button
               type="button"
               className="btn btn--danger"

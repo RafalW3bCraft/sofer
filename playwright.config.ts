@@ -21,6 +21,7 @@ export default defineConfig({
   webServer: {
     // Start the dev server (Vite) for the test run.
     command: `npm --prefix client run dev -- --host 127.0.0.1 --port ${e2ePort}`,
+    env: { VITE_USE_FIREBASE_EMULATORS: "true" },
     url: e2eUrl,
     reuseExistingServer: false,
     timeout: 30_000,

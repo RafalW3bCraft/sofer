@@ -22,21 +22,20 @@ export default function Alphabet() {
               {letter.isolated}
             </span>
             <span className="alphabet-cell__name">{letter.name}</span>
-            <small style={{ color: "var(--color-text-soft)" }}>
+            <small className="text-soft">
               {letter.transliteration}
             </small>
             {speechStatus.kind === "ready" ? (
               <button
                 type="button"
-                className="btn btn--ghost"
-                style={{ minHeight: "32px", padding: "4px 8px", fontSize: "0.85rem" }}
+                className="btn btn--ghost alphabet-cell__listen"
                 onClick={() => speakArabic(letter.name)}
               >
                 Listen
               </button>
             ) : (
               <span
-                style={{ fontSize: "0.75rem", color: "var(--color-text-soft)" }}
+                className="alphabet-cell__audio-status"
                 title="No Arabic voice installed"
               >
                 no audio
@@ -64,7 +63,7 @@ export default function Alphabet() {
         {alphabet.diacritics.map((d) => (
           <li key={d.mark} className="lesson-list__item">
             <span>
-              <span lang="ar" dir="rtl" style={{ fontFamily: "var(--font-arabic)", fontSize: "1.5rem", marginRight: "var(--space-2)" }}>
+              <span lang="ar" dir="rtl" className="diacritic-glyph">
                 {d.mark}
               </span>
               <strong>{d.name}</strong> — {d.sound}

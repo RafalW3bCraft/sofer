@@ -8,5 +8,5 @@
     "types": ["node"],
     "allowImportingTsExtensions": true
   },
-  "include": ["index.ts", "routes/**/*.ts", "lib/**/*.ts", "../shared/**/*.ts"]
+  "include": ["index.ts", "routes/**/*.ts", "lib/**/*.ts", "db/**/*.ts", "../shared/**/*.ts"]
 }

@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+// Avoid Zod's dynamic-code probe under the production Content Security Policy.
+z.config({ jitless: true });
+
 // ---------------------------------------------------------------------------
 // Lesson content schema (static, build-time, validated against lessons.json).
 // ---------------------------------------------------------------------------
@@ -319,16 +322,17 @@ export const TutorRequestSchema = z.object({
 });
 export type TutorRequest = z.infer<typeof TutorRequestSchema>;
 
+const optionalTutorText = (max: number) => z.string().max(max).nullish().transform((value) => value ?? undefined);
 export const TutorContentSchema = z.object({
   explanation: z.string().min(1).max(800),
-  grammarNote: z.string().max(500).optional(),
-  exampleArabic: z.string().max(300).optional(),
-  exampleEnglish: z.string().max(300).optional(),
-  practiceQuestion: z.string().max(300).optional(),
-  practiceAnswer: z.string().max(300).optional(),
-  confidenceOrLimitations: z.string().max(300).optional(),
+  grammarNote: optionalTutorText(500),
+  exampleArabic: optionalTutorText(300),
+  exampleEnglish: optionalTutorText(300),
+  practiceQuestion: optionalTutorText(300),
+  practiceAnswer: optionalTutorText(300),
+  confidenceOrLimitations: optionalTutorText(300),
   curriculumReferences: z.array(z.string().min(1).max(100)).max(5).default([]),
-});
+}).strict();
 export type TutorContent = z.infer<typeof TutorContentSchema>;
 
 export const TutorResponseSchema = TutorContentSchema.extend({

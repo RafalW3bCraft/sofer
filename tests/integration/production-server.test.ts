@@ -4,10 +4,10 @@
  * client/dist fixture so we don't depend on a real build being in place.
  */
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync, existsSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
-import express from "express";
+import { join } from "node:path";
+
 
 describe("createApp — production mode", () => {
   let distDir = "";
@@ -40,26 +40,11 @@ describe("createApp — production mode", () => {
       "/* fake bundle */"
     );
 
-    // The compiled server resolves `client/dist` relative to itself.
-    // Easiest portable trick: set process.cwd into a synthetic layout that
-    // makes `../../client/dist` land at our distDir. esbuild's bundle
-    // emits `import.meta.url` referring to dist/index.js of `server/`, so
-    // the resolved path is `<cwd>/client/dist`. We just override the
-    // module's dist resolution by symlinking OR by pointing cwd.
-
-    // Simpler approach: directly construct an express app with the same
-    // behavior the server uses in production, and assert on it.
-    const app = express();
-    app.get("/api/health", (_req, res) =>
-      res.json({ ok: true, tokenFactoryConfigured: false })
-    );
-    app.use("/api", (_req, res) =>
-      res.status(404).json({ error: "not_found", message: "Unknown API route." })
-    );
-    app.use(express.static(distDir));
-    app.get(/^(?!\/api\/).*/, (_req, res) =>
-      res.sendFile(join(distDir, "index.html"))
-    );
+    process.env.NODE_ENV = "production";
+    process.env.REQUIRE_APP_CHECK = "true";
+    process.env.DATABASE_URL = "";
+    const { createApp } = await import("../../server/index");
+    const app = createApp({ clientDist: distDir });
     return app;
   }
 
@@ -123,11 +108,32 @@ describe("createApp — production mode", () => {
       await new Promise<void>((r) => server.close(() => r()));
     }
   });
+
+  it("reports liveness separately from database readiness", async () => {
+    const app = await setupApp();
+    const server = app.listen(0, "127.0.0.1");
+    await new Promise<void>((resolve) => server.once("listening", resolve));
+    const port = (server.address() as { port: number }).port;
+    try {
+      expect((await fetch(`http://127.0.0.1:${port}/api/health`)).status).toBe(200);
+      expect((await fetch(`http://127.0.0.1:${port}/api/ready`)).status).toBe(503);
+    } finally {
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
+  });
+
+  it("requires App Check before dictionary access", async () => {
+    const app = await setupApp();
+    const server = app.listen(0, "127.0.0.1");
+    await new Promise<void>((resolve) => server.once("listening", resolve));
+    const port = (server.address() as { port: number }).port;
+    try {
+      expect((await fetch(`http://127.0.0.1:${port}/api/dictionary/lookup?q=peace`)).status).toBe(401);
+    } finally {
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
+  });
 });
 
 // vi is imported for the resetModules call above.
 import { vi } from "vitest";
-
-// Guard against unused-dist reference in some setups
-void existsSync;
-void resolve;

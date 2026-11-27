@@ -2,9 +2,10 @@ import path from "node:path";
 import url from "node:url";
 import express, { type Request, type Response, type NextFunction } from "express";
 import { createDictionaryRouter } from "./routes/dictionary.js";
-import { getDb } from "./db/index.js";
 import { logger } from "./lib/logger.js";
 import { loadDotenv } from "./lib/env.js";
+import { requireAppCheck } from "./lib/appCheck.js";
+import { checkDb, closeDb } from "./db/index.js";
 
 // Load .env (repo-root, server-root, cwd) BEFORE anything else reads env.
 // This keeps dev (`tsx watch`) and production (`node dist/index.js`)
@@ -14,8 +15,9 @@ loadDotenv();
 const PORT = Number(process.env.PORT ?? 3001);
 const NODE_ENV = process.env.NODE_ENV ?? "development";
 
-export function createApp(): express.Express {
+export function createApp(options: { clientDist?: string } = {}): express.Express {
   const app = express();
+  app.set("trust proxy", 1);
 
   // Keep JSON request bodies small for the remaining dictionary/API routes.
   app.use(express.json({ limit: "8kb" }));
@@ -40,12 +42,15 @@ export function createApp(): express.Express {
     });
   });
 
+  app.get("/api/ready", async (_req: Request, res: Response) => {
+    const ready = await checkDb();
+    res.status(ready ? 200 : 503).json({ ready });
+  });
+
   // Firebase Auth and Firestore are the active account/progress system.
   // Keep the public, non-personal dictionary API available when PostgreSQL
   // is configured, without mounting the legacy Better Auth account routes.
-  if (getDb()) {
-    app.use("/api/dictionary", createDictionaryRouter());
-  }
+  app.use("/api/dictionary", requireAppCheck(), createDictionaryRouter());
 
   // Unknown /api/* routes return a structured JSON 404, not the SPA HTML.
   app.use("/api", (_req: Request, res: Response) => {
@@ -58,9 +63,9 @@ export function createApp(): express.Express {
   // When running in production (`npm start`), serve the built client.
   // The `NODE_ENV=production` flag is set by the npm `start` script so this
   // path activates reliably from a fresh shell without operator env setup.
-  if (NODE_ENV === "production") {
+  if (NODE_ENV === "production" && process.env.SERVE_CLIENT !== "false") {
     const here = path.dirname(url.fileURLToPath(import.meta.url));
-    const clientDist = path.resolve(here, "../../client/dist");
+    const clientDist = options.clientDist ?? path.resolve(here, "../../client/dist");
     app.use(express.static(clientDist));
     app.get(/^(?!\/api\/).*/, (_req, res) => {
       res.sendFile(path.join(clientDist, "index.html"));
@@ -85,7 +90,15 @@ const isDirect =
   entryHere.endsWith("index.ts") || entryHere.endsWith("index.js");
 if (isDirect) {
   const app = createApp();
-  app.listen(PORT, () => {
+  const server = app.listen(PORT, () => {
     logger.info(`sofer server listening on http://127.0.0.1:${PORT}`);
   });
+  const shutdown = () => {
+    server.close(() => {
+      void closeDb().finally(() => process.exit(0));
+    });
+    setTimeout(() => process.exit(1), 10_000).unref();
+  };
+  process.once("SIGTERM", shutdown);
+  process.once("SIGINT", shutdown);
 }

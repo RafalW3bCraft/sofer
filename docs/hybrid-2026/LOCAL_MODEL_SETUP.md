@@ -8,6 +8,8 @@ The UI invokes `initializeDeviceModel()` only from an explicit button gesture. T
 4. Ask a short tutor question. Record the response's actual `inferenceSource`; the selected mode alone is not evidence of on-device execution.
 5. Repeat with an Arabic input, including diacritics, prefixes/suffixes and a short sentence. Preserve the exact prompt, output, browser/device details, model availability result, and observed inference source in `EVIDENCE.md`.
 
-No real device or Arabic language-quality result has been obtained in this environment yet. Do not present a mocked provider as real local-model evidence.
+On November 27, the available Chromium 156.0.8078.4 reported readiness but returned an explicit echo-only implementation message. This is **not a real model download or inference result**. Compact prompt/output constraints avoid the observed input overflow; validation rejected the echo response. Browser support now rejects headless/unbranded Chromium, routes hybrid preferences to cloud there, and refuses device-only without uploading. Verify actual Nano on supported branded Google Chrome. See [evidence](EVIDENCE.md).
+
+Chrome's [Prompt API documentation](https://developer.chrome.com/docs/ai/prompt-api) distinguishes context overflow from service quotas. Sofer now displays a separate input-limit message. Do not present any test double or echo API as real device inference.
 
 Official guide: https://firebase.google.com/docs/ai-logic/hybrid/web/get-started

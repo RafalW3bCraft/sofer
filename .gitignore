@@ -37,8 +37,18 @@ build/
 coverage/
 .cache/
 .tmp/
+.firebase/
+.anna/
+firebase-debug.log
+firestore-debug.log
 
 # Vitest and Playwright caches
 .vitest/
 playwright-report/
 test-results/
+
+# Private context moved with documentation
+/docs/devpost/learner-profile.md
+
+# Generated Firebase Hosting deployment bundle
+/firebase/hosting/

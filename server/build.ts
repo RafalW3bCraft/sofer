@@ -16,16 +16,16 @@ const outDir = resolve(here, "dist");
 await rm(outDir, { recursive: true, force: true });
 await mkdir(outDir, { recursive: true });
 
-// Compile server source.
+// Compile the API and the migration/seed entrypoint used by a Cloud Run Job.
 await build({
-  entryPoints: ["index.ts"],
+  entryPoints: { index: "index.ts", setup: "db/setup.ts" },
   bundle: true,
   format: "esm",
   platform: "node",
-  target: "node20",
-  outfile: "dist/index.js",
+  target: "node24",
+  outdir: "dist",
   packages: "external",
-  sourcemap: true,
+  sourcemap: false,
   loader: { ".js": "ts" },
 });
 
@@ -36,11 +36,11 @@ await build({
   bundle: false,
   format: "esm",
   platform: "node",
-  target: "node20",
+  target: "node24",
   outfile: "dist/shared/schemas.js",
   packages: "external",
   sourcemap: false,
   loader: { ".ts": "ts" },
 });
 
-console.log("server build complete: dist/index.js + dist/shared/schemas.js");
+console.log("server build complete: dist/index.js + dist/setup.js + shared schemas");

@@ -22,14 +22,35 @@
     ],
     "rewrites": [
       {
-        "source": "/api/dictionary/**",
-        "run": {
-          "serviceId": "sofer-api",
-          "region": "us-central1"
-        }
+        "source": "/",
+        "destination": "/index.html"
       },
       {
-        "source": "**",
+        "source": "/lessons",
+        "destination": "/index.html"
+      },
+      {
+        "source": "/lessons/**",
+        "destination": "/index.html"
+      },
+      {
+        "source": "/alphabet",
+        "destination": "/index.html"
+      },
+      {
+        "source": "/progress",
+        "destination": "/index.html"
+      },
+      {
+        "source": "/settings",
+        "destination": "/index.html"
+      },
+      {
+        "source": "/practice",
+        "destination": "/index.html"
+      },
+      {
+        "source": "/review",
         "destination": "/index.html"
       }
     ],
@@ -78,5 +99,10 @@
         ]
       }
     ]
+  },
+  "auth": {
+    "providers": {
+      "emailPassword": true
+    }
   }
 }

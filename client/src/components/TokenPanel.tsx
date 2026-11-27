@@ -5,6 +5,7 @@ import { useArabicSpeechStatus } from "../lib/useArabicSpeechStatus";
 import AiTutorButton from "./AiTutorButton";
 import { buildTutorContext } from "../lib/ai/contextBuilder";
 import { readSettings } from "../lib/settings";
+import { Link } from "react-router-dom";
 
 interface Props {
   lesson: Lesson;
@@ -85,6 +86,9 @@ export default function TokenPanel({
         >
           {isTricky ? "Marked tricky — click to unmark" : "Mark as tricky"}
         </button>
+        <Link className="btn" to={`/dictionary?q=${encodeURIComponent(token.arabic)}`}>
+          Dictionary
+        </Link>
         {lesson.reviewStatus !== "draft" && <AiTutorButton
           initialTask="explain_word"
           contextPacket={buildTutorContext({ lesson, sentence, token })}

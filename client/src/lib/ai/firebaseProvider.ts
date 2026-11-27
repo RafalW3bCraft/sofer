@@ -13,22 +13,8 @@ import type {
 } from "./hybridService";
 import type { InferenceModeValue } from "../../../../shared/schemas";
 
-const CLOUD_MODEL = "gemini-3.5-flash-lite";
-
-const cloudResponseSchema = {
-  type: "OBJECT",
-  properties: {
-    explanation: { type: "STRING" },
-    grammarNote: { type: "STRING", nullable: true },
-    exampleArabic: { type: "STRING", nullable: true },
-    exampleEnglish: { type: "STRING", nullable: true },
-    practiceQuestion: { type: "STRING", nullable: true },
-    practiceAnswer: { type: "STRING", nullable: true },
-    confidenceOrLimitations: { type: "STRING", nullable: true },
-    curriculumReferences: { type: "ARRAY", items: { type: "STRING" } },
-  },
-  required: ["explanation", "curriculumReferences"],
-} as const;
+import { supportsChromeDeviceInference, inferenceModeForBrowser } from "./browserSupport";
+import { CLOUD_MODEL, TUTOR_TIMEOUT_MS, tutorJsonSchema, deviceTutorJsonSchema } from "../../../../shared/tutorContract";
 
 function toFirebaseMode(mode: InferenceModeValue): FirebaseInferenceMode {
   switch (mode) {
@@ -47,15 +33,14 @@ interface LanguageModelWindow extends Window {
 
 function chromeDesktopSupportsPromptApi(): boolean {
   if (typeof window === "undefined" || typeof navigator === "undefined") return false;
-  const ua = navigator.userAgent;
-  if (/Android|iPhone|iPad|Mobile|Edg\/|OPR\/|SamsungBrowser/i.test(ua)) return false;
-  const chromeVersion = ua.match(/Chrome\/(\d+)/)?.[1];
-  return Number(chromeVersion) >= 139;
+  const brands = (navigator as Navigator & { userAgentData?: { brands: Array<{ brand: string }> } }).userAgentData?.brands;
+  return supportsChromeDeviceInference(navigator.userAgent, brands);
 }
 
 export function createFirebaseTutorProvider(): HybridTutorProvider | null {
   if (!firebaseApp || !initializeSoferAppCheck()) return null;
-  const ai = getAI(firebaseApp, { backend: new GoogleAIBackend() });
+  const ai = getAI(firebaseApp, { backend: new GoogleAIBackend(), useLimitedUseAppCheckTokens: true });
+  const models = new Map<InferenceModeValue, HybridTutorModel>();
 
   return {
     async getDeviceAvailability(): Promise<DeviceAvailability> {
@@ -70,18 +55,27 @@ export function createFirebaseTutorProvider(): HybridTutorProvider | null {
     },
 
     createModel(mode: InferenceModeValue): HybridTutorModel {
+      const cached = models.get(mode);
+      if (cached) return cached;
       const model = getGenerativeModel(ai, {
-        mode: toFirebaseMode(mode),
+        mode: toFirebaseMode(inferenceModeForBrowser(mode, chromeDesktopSupportsPromptApi())),
         inCloudParams: {
           model: CLOUD_MODEL,
           generationConfig: {
             maxOutputTokens: 450,
             responseMimeType: "application/json",
-            responseJsonSchema: cloudResponseSchema,
+            responseJsonSchema: tutorJsonSchema,
           },
         },
-      });
-      return {
+        onDeviceParams: {
+          createOptions: {
+            expectedInputs: [{ type: "text", languages: ["en"] }],
+            expectedOutputs: [{ type: "text", languages: ["en"] }],
+          },
+          promptOptions: { responseConstraint: deviceTutorJsonSchema },
+        },
+      }, { timeout: TUTOR_TIMEOUT_MS });
+      const wrapper: HybridTutorModel = {
         initializeDeviceModel: (onProgress) => model.initializeDeviceModel(onProgress),
         async generate(prompt, signal) {
           const result = await model.generateContent(
@@ -94,6 +88,8 @@ export function createFirebaseTutorProvider(): HybridTutorProvider | null {
           };
         },
       };
+      models.set(mode, wrapper);
+      return wrapper;
     },
   };
 }

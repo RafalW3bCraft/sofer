@@ -31,7 +31,7 @@ export default function LessonList() {
   return (
     <section className="page">
       <h1>Lessons</h1>
-      <p style={{ color: "var(--color-text-soft)" }}>
+      <p className="text-soft">
         {completedCount} of {trustedLessons.length} reviewed lessons complete.
       </p>
       {firstUncompleted && (

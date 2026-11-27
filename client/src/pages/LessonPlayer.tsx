@@ -231,7 +231,7 @@ export default function LessonPlayer() {
         {lesson.reviewStatus === "draft" && (
           <p className="notice" role="note">Candidate content · this lesson has not had qualified Arabic review. Its word notes are drafts and no answers are graded or saved.</p>
         )}
-        <p style={{ color: "var(--color-text-soft)" }}>{lesson.objective}</p>
+        <p className="text-soft">{lesson.objective}</p>
         <p>
           Sentence {sentenceIdx + 1} of {lesson.sentences.length}
           {lessonJustCompleted && " · ✓ Lesson complete"}

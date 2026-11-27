@@ -6,7 +6,7 @@ node_modules
 .env.*
 !.env.example
 OmniLangTutor/
-devpost/learner-profile.md
+docs/devpost/learner-profile.md
 docs/release/screenshots
 test-results
 playwright-report
@@ -17,3 +17,8 @@ sofer_hermes_*.md
 .claude/
 agent/
 skills/
+
+.tmp/
+.firebase/
+**/.firebase/
+*.zip

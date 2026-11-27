@@ -26,6 +26,7 @@ async function fetchJson(path: string, init: { method?: string; body?: unknown }
 beforeAll(async () => {
   if (!DATABASE_URL) return;
   process.env.DATABASE_URL = DATABASE_URL;
+  process.env.REQUIRE_APP_CHECK = "false";
   try {
     const { getDb, closeDb: closer } = await import("../../server/db/index.js");
     closeDb = closer;
@@ -57,7 +58,7 @@ describe.skipIf(!DATABASE_URL)("Firebase account boundary and PostgreSQL diction
     expect((await fetchJson("/api/ai/explain", { method: "POST", body: {} })).status).toBe(404);
   });
 
-  it("keeps dictionary lookup public, normalized, parameterized, and validates queries", async () => {
+  it("keeps dictionary lookup normalized, parameterized, and validates queries", async () => {
     if (!dbAvailable) throw new Error("SOFER_TEST_DATABASE_URL was supplied but PostgreSQL is unavailable.");
     const { getDb } = await import("../../server/db/index.js");
     const db = getDb()!;

@@ -1,0 +1,132 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedInAs(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+    function validProgress(p) {
+      return p is map
+        && p.keys().hasOnly(['schemaVersion', 'lessons', 'totalQuestionsAnswered', 'totalQuestionsCorrect', 'lastActivityAt'])
+        && p.schemaVersion == 2
+        && p.lessons is map && p.lessons.size() <= 1000
+        && p.totalQuestionsAnswered is int && p.totalQuestionsAnswered >= 0
+        && p.totalQuestionsCorrect is int && p.totalQuestionsCorrect >= 0
+        && p.totalQuestionsCorrect <= p.totalQuestionsAnswered
+        && p.lastActivityAt is string && p.lastActivityAt.size() <= 40;
+    }
+    function validTricky(t) {
+      return t is map && t.keys().hasOnly(['schemaVersion', 'tricky'])
+        && t.schemaVersion == 1 && t.tricky is map && t.tricky.size() <= 10000;
+    }
+
+    match /users/{userId}/state/{stateId} {
+      allow get, list: if signedInAs(userId) && stateId == 'current';
+      allow create, update: if signedInAs(userId)
+        && stateId == 'current'
+        && request.resource.data.keys().hasOnly(['schemaVersion', 'progress', 'trickyTokens', 'updatedAt'])
+        && request.resource.data.schemaVersion == 1
+        && validProgress(request.resource.data.progress)
+        && validTricky(request.resource.data.trickyTokens)
+        && request.resource.data.updatedAt is string
+        && request.resource.data.updatedAt.size() <= 40;
+      allow delete: if signedInAs(userId) && stateId == 'current';
+    }
+
+    function signedIn() { return request.auth != null; }
+    function moderator() { return signedIn() && request.auth.token.get('moderator', false) == true; }
+    function validPost(d) {
+      return d.keys().hasOnly(['authorId', 'authorLabel', 'text', 'createdAt', 'deleted'])
+        && d.authorId == request.auth.uid
+        && d.authorLabel is string && d.authorLabel.size() > 0 && d.authorLabel.size() <= 40
+        && d.text is string && d.text.size() > 0 && d.text.size() <= 2000
+        && d.createdAt == request.time && d.deleted == false;
+    }
+    function sentTo(target) {
+      let rate = getAfter(/databases/$(database)/documents/socialRateLimits/$(request.auth.uid)).data;
+      return rate.sentAt == request.time && rate.target == target;
+    }
+    function tombstone() {
+      return signedIn() && (resource.data.authorId == request.auth.uid || moderator())
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'deleted'])
+        && request.resource.data.text == '[deleted]' && request.resource.data.deleted == true;
+    }
+    function member(conversationId) {
+      return signedIn() && request.auth.uid in get(/databases/$(database)/documents/conversations/$(conversationId)).data.members;
+    }
+    function unblocked(conversationId) {
+      let members = get(/databases/$(database)/documents/conversations/$(conversationId)).data.members;
+      return !exists(/databases/$(database)/documents/conversations/$(conversationId)/blocks/$(members[0]))
+        && !exists(/databases/$(database)/documents/conversations/$(conversationId)/blocks/$(members[1]));
+    }
+    function validReport() {
+      return request.resource.data.keys().hasOnly(['reason', 'createdAt'])
+        && request.resource.data.reason is string && request.resource.data.reason.size() > 0
+        && request.resource.data.reason.size() <= 300 && request.resource.data.createdAt == request.time;
+    }
+    match /socialRateLimits/{uid} {
+      allow read: if signedInAs(uid);
+      allow create, update: if signedInAs(uid)
+        && request.resource.data.keys().hasOnly(['sentAt', 'target'])
+        && request.resource.data.sentAt == request.time
+        && request.resource.data.target is string && request.resource.data.target.size() <= 500
+        && (!exists(/databases/$(database)/documents/socialRateLimits/$(uid))
+          || request.time >= resource.data.sentAt + duration.value(5, 's'));
+    }
+    match /communityThreads/{threadId} {
+      allow read: if true;
+      allow create: if signedIn() && validPost(request.resource.data) && sentTo('communityThreads/' + threadId);
+      allow update: if tombstone();
+      match /replies/{replyId} {
+        allow read: if exists(/databases/$(database)/documents/communityThreads/$(threadId));
+        allow create: if signedIn() && validPost(request.resource.data)
+          && get(/databases/$(database)/documents/communityThreads/$(threadId)).data.deleted == false
+          && sentTo('communityThreads/' + threadId + '/replies/' + replyId);
+        allow update: if tombstone();
+        match /reports/{uid} {
+          allow create: if signedInAs(uid) && validReport()
+            && exists(/databases/$(database)/documents/communityThreads/$(threadId)/replies/$(replyId));
+          allow read: if moderator();
+        }
+      }
+      match /reports/{uid} {
+        allow create: if signedInAs(uid) && validReport() && exists(/databases/$(database)/documents/communityThreads/$(threadId));
+        allow read: if moderator();
+      }
+    }
+    match /conversations/{conversationId} {
+      allow read: if signedIn() && request.auth.uid in resource.data.members;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['members', 'createdAt'])
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.members is list && request.resource.data.members.size() == 2
+        && request.resource.data.members[0] is string && request.resource.data.members[1] is string
+        && request.resource.data.members[0].matches('[A-Za-z0-9_-]{1,128}')
+        && request.resource.data.members[1].matches('[A-Za-z0-9_-]{1,128}')
+        && request.resource.data.members[0] < request.resource.data.members[1]
+        && request.auth.uid in request.resource.data.members
+        && conversationId == request.resource.data.members[0] + '.' + request.resource.data.members[1]
+        && sentTo('conversations/' + conversationId);
+      match /messages/{messageId} {
+        allow read: if member(conversationId);
+        allow create: if member(conversationId) && unblocked(conversationId)
+          && validPost(request.resource.data) && sentTo('conversations/' + conversationId + '/messages/' + messageId);
+        allow update: if member(conversationId) && tombstone();
+        match /reports/{uid} {
+          allow create: if signedInAs(uid) && member(conversationId) && validReport()
+            && exists(/databases/$(database)/documents/conversations/$(conversationId)/messages/$(messageId));
+          allow read: if moderator();
+        }
+      }
+      match /blocks/{uid} {
+        allow read: if signedInAs(uid) && member(conversationId);
+        allow create: if signedInAs(uid) && member(conversationId)
+          && request.resource.data.keys().hasOnly(['createdAt']) && request.resource.data.createdAt == request.time;
+        allow delete: if signedInAs(uid) && member(conversationId);
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

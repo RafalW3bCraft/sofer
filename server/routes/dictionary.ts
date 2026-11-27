@@ -1,28 +1,39 @@
-/**
- * Dictionary lookup against the versioned starter lexicon. Public (no auth
- * required — the lexicon is curated non-personal data), rate-limited by the
- * same global middleware policy as the rest of the API surface. NOT a full
- * dictionary; results carry the lexicon version for honest attribution.
- */
-import { Router, type Request, type Response } from "express";
+/** App Check protected lookup against the reviewed, versioned starter lexicon. */
+import { Router, type Request, type Response, type NextFunction } from "express";
 import { sql } from "drizzle-orm";
 import { getDb } from "../db/index.js";
 import { lexiconEntries } from "../db/schema.js";
+import { DictionaryQuerySchema, DictionaryResponseSchema } from "../../shared/dictionary.js";
 
 const MAX_QUERY_LEN = 100;
 
 // Simple Arabic/Latin sanitization: trim, cap length, strip control chars.
-function sanitizeQuery(raw: unknown): string | null {
-  if (typeof raw !== "string") return null;
-  const q = raw.replace(/[-]/g, "").trim();
-  if (!q || q.length > MAX_QUERY_LEN) return null;
-  return q;
+export function sanitizeQuery(raw: unknown): string | null {
+  if (typeof raw !== "string" || /[\x00-\x1f\x7f]/u.test(raw)) return null;
+  const parsed = DictionaryQuerySchema.safeParse(raw);
+  return parsed.success ? parsed.data : null;
 }
 
 export function createDictionaryRouter(): Router {
   const router = Router();
+  const requests = new Map<string, { count: number; resetAt: number }>();
+  router.use((req, res, next) => {
+    const now = Date.now();
+    for (const [key, value] of requests) if (value.resetAt <= now) requests.delete(key);
+    const key = req.ip ?? "unknown";
+    const current = requests.get(key) ?? { count: 0, resetAt: now + 60_000 };
+    if (current.count >= 60 || (!requests.has(key) && requests.size >= 10_000)) {
+      res.setHeader("Retry-After", Math.max(1, Math.ceil((current.resetAt - now) / 1000)));
+      res.status(429).json({ error: "dictionary_failed", reason: "rate_limited" });
+      return;
+    }
+    current.count += 1;
+    requests.set(key, current);
+    next();
+  });
 
-  router.get("/lookup", async (req: Request, res: Response) => {
+  router.get("/lookup", async (req: Request, res: Response, next: NextFunction) => {
+    try {
     const db = getDb();
     if (!db) {
       res.status(503).json({
@@ -41,12 +52,7 @@ export function createDictionaryRouter(): Router {
       });
       return;
     }
-    // Diacritic/alef-insensitive matching: strip Arabic diacritics
-    // (U+064B–U+0652, U+0670, shadda U+0651 stays to preserve gemination
-    // semantics? — for a beginner lexicon we strip it too, U+0651) and
-    // normalize alef variants (ٱ آ أ إ → ا) and ى → ا on BOTH sides, so a
-    // learner typing bare letters finds the fully-vowelled curated form.
-    // This is character normalization only — NOT morphological analysis.
+    // Character normalization only; this is not morphological analysis.
     const DIACRITICS = "\\u064B\\u064C\\u064D\\u064E\\u064F\\u0650\\u0651\\u0652\\u0670";
     const stripDiacritics = (s: string) =>
       s.replace(new RegExp(`[${DIACRITICS}]`, "g"), "");
@@ -54,7 +60,6 @@ export function createDictionaryRouter(): Router {
       s.replace(/[ٱآأإى]/g, "ا");
     const normalize = (s: string) => normalizeAlef(stripDiacritics(s));
     const pattern = `%${normalize(q).replace(/[%_]/g, (m) => `\\${m}`)}%`;
-    // translate() strips the same diacritics from the stored form in SQL.
     const rows = await db
       .select({
         arabic: lexiconEntries.arabic,
@@ -67,14 +72,17 @@ export function createDictionaryRouter(): Router {
       .from(lexiconEntries)
       .where(
         sql`(
-          replace(translate(${lexiconEntries.arabic}, ${"ًٌٍَُِّْٰٱآأإى"}, ${"          ا"}), ' ', '')
-            LIKE ${pattern} ESCAPE '\\'
+          translate(regexp_replace(${lexiconEntries.arabic}, '[ًٌٍَُِّْٰ]', '', 'g'), 'ٱآأإى', 'ااااا')
+            ILIKE ${pattern} ESCAPE '\\'
           OR ${lexiconEntries.transliteration} ILIKE ${pattern} ESCAPE '\\'
           OR ${lexiconEntries.meaning} ILIKE ${pattern} ESCAPE '\\'
         )`
       )
       .limit(20);
-    res.json({ query: q, count: rows.length, entries: rows });
+    const response = DictionaryResponseSchema.parse({ query: q, count: rows.length, entries: rows });
+    res.setHeader("Cache-Control", "private, no-store");
+    res.json(response);
+    } catch (error) { next(error); }
   });
 
   return router;

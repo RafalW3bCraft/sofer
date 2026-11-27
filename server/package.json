@@ -7,11 +7,13 @@
     "dev": "tsx watch index.ts",
     "build": "tsx build.ts",
     "start": "NODE_ENV=production node dist/index.js",
-    "check": "tsc --noEmit"
+    "check": "tsc --noEmit",
+    "db:setup": "tsx db/setup.ts"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",
     "express": "^4.21.1",
+    "firebase-admin": "^14.5.1",
     "postgres": "^3.4.9",
     "zod": "4.6.7"
   },

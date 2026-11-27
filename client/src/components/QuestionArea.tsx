@@ -34,7 +34,7 @@ export default function QuestionArea({
 
   return (
     <section className="question" aria-label="Comprehension question">
-      <h2 style={{ fontSize: "1.1rem", margin: 0 }}>
+      <h2 className="question__heading">
         {annotateArabic(question.prompt).map((part, i) =>
           typeof part === "string" ? (
             <span key={i}>{part}</span>
@@ -99,13 +99,7 @@ export default function QuestionArea({
       ) : (
         <>
           <p
-            className="question__feedback"
-            style={{
-              borderLeftColor:
-                result.kind === "correct"
-                  ? "var(--color-success)"
-                  : "var(--color-error)",
-            }}
+            className={`question__feedback question__feedback--${result.kind}`}
           >
             <strong>
               {result.kind === "correct" ? "Correct." : "Not quite."}

@@ -9,6 +9,10 @@ const LessonPlayer = lazy(() => import("./pages/LessonPlayer"));
 const Settings = lazy(() => import("./pages/Settings"));
 const Practice = lazy(() => import("./pages/Practice"));
 
+const Community = lazy(() => import("./pages/Community"));
+const Messenger = lazy(() => import("./pages/Messenger"));
+const Dictionary = lazy(() => import("./pages/Dictionary"));
+
 export default function App() {
   return (
     <div className="app-shell">
@@ -27,14 +31,17 @@ export default function App() {
             <Route path="/settings" element={<Settings />} />
             <Route path="/practice" element={<Practice />} />
             <Route path="/review" element={<Practice />} />
+            <Route path="/community" element={<Community />} />
+            <Route path="/community/:threadId" element={<Community />} />
+            <Route path="/messenger" element={<Messenger />} />
+            <Route path="/dictionary" element={<Dictionary />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
       </main>
       <footer className="app-footer">
         <small>
-          sofer — a proof-of-concept Arabic tutor. Built for the Devpost Build
-          With AI: Basics hackathon.
+          sofer — learn Arabic through sentences, with an optional hybrid AI tutor.
         </small>
       </footer>
     </div>

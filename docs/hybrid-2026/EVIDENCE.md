@@ -1,32 +1,39 @@
-# Evidence ledger
+# Release evidence — 2026-11-27
 
-| Date | Evidence | Result / limitation |
-|---|---|---|
-| 2026-11-19 | `git rev-parse HEAD`, `git status --short --branch` | Reviewed clean `main` at `4de0ee365740bb7b73ac095a67300e8369a9bf2b` before audit edits. |
-| 2026-11-19 | Local dev server + `curl` to `127.0.0.1:5173/` and `127.0.0.1:3001/api/health` | PASS: both returned HTTP 200; dev server remains running for user inspection. Guest product only; no Firebase config was present. |
-| 2026-11-19 | `INDUSTRY_AND_READINESS_AUDIT.md` | Official Devpost requirements, Firebase hybrid docs, public competitor positioning, code gaps and owner setup steps reviewed and recorded. |
-| 2026-11-19 | Legacy route reference audit and cleanup | Removed retired Token Factory/Better Auth runtime source, only-dependent tests, smoke command and example variables; removed old Token Factory entries from ignored local `.env`. Dictionary and SQL history retained. |
-| 2026-11-19 | Codex ECC marketplace discovery | The initial add collided with an existing marketplace; its official source was verified as `https://github.com/affaan-m/ECC.git`, refreshed without replacement, and used to install the plugin. |
-| 2026-11-19 | Post-cleanup validators, TypeScript, unit tests, build, hygiene, E2E and audits | Lesson/alphabet validators pass; `npm run check` passes; 67 unit tests pass and 2 optional DB tests skip; build passes; hygiene passes; 39 E2E pass on port 5174. Root and production-only server audits show 0 findings; all-server audit reports 4 moderate dev/migration-tool findings. |
-| 2026-11-19 | ECC Codex plugin setup | Installed and verified one enabled `ecc@ecc` v2.2.3 from the existing official Git marketplace `https://github.com/affaan-m/ECC.git`; project rules are in `AGENTS.md` and `ECC_SETUP.md`. |
-| 2026-11-19 | Firebase CLI setup probe | `npx firebase-tools@latest --version` → 15.37.0; `login:list` → no authorized accounts. No project ID or Firebase Web variables are configured; no remote resources were modified. |
-| 2026-11-19 | Firebase CLI auth and project inventory | Firebase CLI 15.37.0 `login:list` is authenticated; `projects:list --json` returned two active projects. Owner selected creation of a new project; a valid project ID is pending. No Firebase resources were created. |
-| 2026-11-19 | Complete quality rerun after frontend update | Lesson validation PASS (12/48); alphabet PASS (28/3); `npm run check` PASS; `npm test` PASS (67 passed / 2 optional DB skipped); `npm run build` PASS; hygiene PASS. |
-| 2026-11-19 | Playwright full E2E after selector repair | Initial run caught a stale home-page assertion after the home CTA began linking directly to the next lesson. Updated the test to match intended navigation; full `SOFER_E2E_PORT=5197 npm run test:e2e` PASS — 39 checks, including seven axe page audits and viewport checks at 320, 375, 768, 1024, and 1440 px. |
-| 2026-11-19 | Hackathon rules and Firebase current docs | Official rules confirm runtime Firebase AI Logic implementation, a working test URL, public open-source repository, and YouTube video ≤3 minutes in English or with English subtitles. Current hybrid guide says on-device web inference requires Chrome desktop 139+ and `initializeDeviceModel()` after user action; response `inferenceSource` identifies actual source. |
-| 2026-11-16 | `git status --short --branch`, `git rev-parse HEAD` | Clean baseline `main` at `55f613111048cb7edccfea2da9edda398650d4c2`. |
-| 2026-11-16 | Baseline validators/check/test/build/E2E/hygiene | All passed before source edits; 12 files / 76 unit tests and 35 Playwright tests. See `BASELINE.md`. |
-| 2026-11-16 | `npm run validate:lessons` | PASS: 12 lessons / 48 sentences; 3 trusted lessons / 7 sentences and 9 draft lessons / 41 sentences. |
-| 2026-11-16 | `npm run validate:alphabet` | PASS: 28 letters / 3 diacritics. |
-| 2026-11-16 | `npm run check` | PASS: client + server TypeScript on Node 24.22.3. |
-| 2026-11-16 | `npm test` | PASS: 15 files / 85 tests; 2 optional PostgreSQL tests skipped. Includes hybrid service doubles, sync merge/tombstones, context, and review scheduling. |
-| 2026-11-16 | `npm run build` | PASS: Vite 6.4.6 and server bundle. Initial JS chunk 365 kB; explicit Firestore sync chunk 504 kB minified / 134 kB gzip. |
-| 2026-11-16 | `npm run test:e2e -- --reporter=line` | PASS: 39 Playwright tests; settings/practice axe checks and responsive 320–1440px pages included. |
-| 2026-11-16 | `npm run hygiene` | PASS: tracked, working-tree, and untracked files scanned. |
-| 2026-11-16 | `npm audit` root/client/server | Root 0, client 0, server 4 moderate in server migration/dev tooling. No high or critical remain. |
-| 2026-11-16 | Firebase JS SDK package metadata | Firebase 13.3.0; `@firebase/ai` requires Node >=24.12. |
-| 2026-11-16 | Firebase hybrid Web guide | Chrome desktop 139+ for on-device web path; single-turn device generation; `initializeDeviceModel()` follows a user gesture. https://firebase.google.com/docs/ai-logic/hybrid/web/get-started |
-| 2026-11-16 | Firebase supported models page | `gemini-3.5-flash-lite` listed as a stable Firebase AI Logic model; project/provider access still unconfirmed. https://firebase.google.com/docs/ai-logic/models |
-| 2026-11-16 | Firebase App Check guidance | Production web attestation uses reCAPTCHA Enterprise; enable AI Logic enforcement. https://firebase.google.com/docs/ai-logic/app-check |
+This ledger separates local tests, real network observations and unverified claims. Deployed application/config source is `24bdc60010e2d9ae46109f79d75407ef9a021261`; baseline and branch details are in [STATUS](STATUS.md). Node 24.22.3; Firebase CLI 15.37.0.
 
-Real Firebase cloud and on-device results: **not run**. No project config is present. No inference claim is based on a test double or selected mode.
+| Check | Result and scope |
+| --- | --- |
+| Unit/integration | 95 passed, 2 optional PostgreSQL tests skipped in the general run; provider doubles do not prove inference |
+| PostgreSQL 17 | Migration/seed and both integration checks passed against an ephemeral real instance; exactly 17 reviewed entries in lexicon v1 |
+| Firestore rules | 10 passed against local emulator: owner/cross-user access, exact social shapes, throttling, membership, reports, blocks, canonical conversation IDs and reversed-pair bypass denial |
+| General browser E2E | 43 passed, including Dictionary interaction, accessibility and responsive checks; Chromium, not proof of Nano |
+| Two-user social browser | One multi-step scenario passed with Auth/Firestore emulators: discussion/reply/report, safe text, realtime conversation, block/unblock/removal and axe |
+| Validators/types/build | Passed; 12 lessons / 48 sentences, 28 letters / 3 diacritics |
+| Dependency audit | Root, client and server production dependency audits: zero findings; server development tools retain four moderate findings |
+| Public browser | Eleven routes returned HTTP 200; guest token/grading/reload/progress/tricky flow passed; no uncaught JS, CSP violations or mobile overflow |
+| Live Auth/progress | UI account creation, sign-out/sign-in, explicit merge and cloud-data deletion passed on November 26; QA account/doc removed |
+| Live social | Two real QA accounts: post, reply, report, two-member realtime message delivery, blocked send rejection, unblock, tombstone removal and mobile layout passed November 27; test documents/accounts removed |
+| Dictionary production | Cloud Run revision `sofer-api-00001-nck` is ready at 100% traffic; Cloud SQL PostgreSQL 17 is reachable; `/api/health` and `/api/ready` return 200; no-App-Check lookup returns 401; an official temporary debug-provider token produced an App Check 200 and same-origin lookup 200, then was revoked |
+| AI infrastructure | AI Logic provisioned; restricted reCAPTCHA Enterprise registered; App Check is ENFORCED for AI Logic and Firestore. No debug tokens remain registered |
+| Cloud inference | Exactly one authorized `only_in_cloud` request was sent at 09:28:58 UTC to `gemini-3.5-flash-lite`. It carried App Check, a strict JSON response schema and a 450-token cap. Firebase AI Logic returned HTTP 429 with no candidate, usage metadata or `inferenceSource`; the UI showed the safe rate-limit fallback. No retry is authorized and no successful answer is claimed |
+| App Check browser evidence | Current headless reCAPTCHA Enterprise attestation returned 403, which is expected evidence only of an unsuitable automation context. End-to-end Firestore and Dictionary integration was verified with an official temporary debug-provider token that was immediately revoked. Historical branded-browser token evidence is not substituted for a current genuine attestation |
+| On-device attempt | Chromium 156.0.8078.4 exposes an echo-only Prompt API, not a real model. Its preparation/availability signals were misleading; compact input reached the echo output, which strict validation rejected. Headless/unbranded Chromium is now gated out, hybrid modes use cloud there, and device-only never silently uploads. No genuine Nano result exists |
+| Domain | Apex A 199.36.158.100; Hosting ownership/host/certificate ACTIVE; HTTPS/HSTS; www NXDOMAIN |
+
+Hosting release `1e8c8376534f5e6d` and rollback details are recorded in [deployment](DEPLOYMENT.md). The final public smoke at 10:59:53 UTC passed all eleven routes, the guest learning flow and responsive/error checks after the pinned-rewrite 503 and two accessibility defects were corrected. It is repeatable with `SOFER_SMOKE_URL=https://aisofer.tech node scripts/verify-hosting.mjs`; generated results/screenshots stay in ignored `test-results/hosting/`. Live social tests used real services, not intercepted responses. The cloud request was real and received a real 429; its safe fallback is not evidence of an AI answer.
+
+A concurrent custom-domain change at 05:50 UTC redirected the apex to nonexistent www. Restored the apex content mapping at 05:54 UTC, refreshed Hosting, and repeated the public browser/App Check checks successfully. The domain mapping is operational configuration independent of the Hosting source release.
+
+## Defects found and corrected
+
+- AI contract inconsistencies, nullable optional fields and stalled requests: shared strict contract, normalization and deadline.
+- Incorrect device readiness claims: explicit user-gesture preparation and actual SDK source reporting.
+- Strict CSP blocked Zod eval probes: jitless validation and package deduplication.
+- Strict CSP blocked the SDK's `content-firebaseappcheck.googleapis.com` endpoint: exact host allowed, regression test reads the installed SDK endpoint; no wildcard or unsafe-eval added.
+- Moving Firebase config exposed CLI upload containment: explicit build staging into ignored `firebase/hosting`, preserving separate deployment configuration.
+- The Chromium echo implementation exposed an input-overflow error that was mislabeled as a request-rate limit: distinguish context overflow, omit unrelated learner-profile data, use text-only model setup and a compact compatible output schema.
+- Reversed conversation member ordering could bypass an existing block: rules now enforce canonical lexical order; denial tested.
+- Untrusted author labels could spoof identity: displayed aliases derive from the rule-enforced author UID.
+
+Initial failing browser selectors were corrected to target actual UI controls; failed attempts are not counted as passing runs. Original lesson IDs/keys, local progress and MIT license were preserved. No successful cloud/device output, new educator review, Marketplace approval, MAU, grant, or submission acceptance is claimed.

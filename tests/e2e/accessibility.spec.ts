@@ -12,6 +12,9 @@ const pages = [
   { name: "progress", path: "/progress" },
   { name: "practice", path: "/practice" },
   { name: "settings", path: "/settings" },
+  { name: "community", path: "/community" },
+  { name: "messenger", path: "/messenger" },
+  { name: "dictionary", path: "/dictionary" },
 ];
 
 test.describe("axe-core WCAG 2.2 A/AA audit", () => {

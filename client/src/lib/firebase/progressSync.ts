@@ -1,4 +1,4 @@
-import { connectFirestoreEmulator, deleteDoc, doc, getFirestore, runTransaction } from "firebase/firestore";
+import { deleteDoc, doc, runTransaction } from "firebase/firestore";
 import {
   LearnerSyncStateSchema,
   type LearnerSyncState,
@@ -11,22 +11,8 @@ import {
   writeProgress,
   writeTrickyTokens,
 } from "../storage";
-import { firebaseApp, initializeSoferAppCheck } from "./config";
-import { mergeLearnerSyncState } from "./syncDomain";
-
-let emulatorConnected = false;
-function getFirestoreDb() {
-  const useEmulators = import.meta.env.DEV && import.meta.env.VITE_USE_FIREBASE_EMULATORS === "true";
-  if (!firebaseApp || (!useEmulators && !initializeSoferAppCheck())) {
-    throw new Error("Firebase is not configured for progress sync.");
-  }
-  const db = getFirestore(firebaseApp);
-  if (useEmulators && !emulatorConnected) {
-    connectFirestoreEmulator(db, "127.0.0.1", 8080);
-    emulatorConnected = true;
-  }
-  return db;
-}
+import { getFirebaseDb } from './db';
+import { mergeLearnerSyncState } from './syncDomain';
 
 export async function syncLocalProgress(uid: string, confirmed: boolean): Promise<LearnerSyncState> {
   if (!confirmed) throw new Error("Progress import requires explicit confirmation.");
@@ -40,7 +26,7 @@ export async function syncLocalProgress(uid: string, confirmed: boolean): Promis
     trickyTokens: tricky.ok ? tricky.value : emptyTrickyTokens(),
     updatedAt: new Date().toISOString(),
   };
-  const db = getFirestoreDb();
+  const db = getFirebaseDb();
   const ref = doc(db, "users", uid, "state", "current");
   const merged = await runTransaction(db, async (transaction) => {
     const snapshot = await transaction.get(ref);
@@ -60,5 +46,5 @@ export async function syncLocalProgress(uid: string, confirmed: boolean): Promis
 
 export async function deleteSyncedProgress(uid: string): Promise<void> {
   if (!uid) throw new Error("Sign in before deleting synced progress.");
-  await deleteDoc(doc(getFirestoreDb(), "users", uid, "state", "current"));
+  await deleteDoc(doc(getFirebaseDb(), "users", uid, "state", "current"));
 }

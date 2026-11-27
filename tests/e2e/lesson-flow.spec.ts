@@ -162,6 +162,32 @@ test("alphabet page lists 28 letters and 3 diacritics", async ({ page }) => {
   await expect(page.getByText(/ḍamma/i)).toBeVisible();
 });
 
+test("dictionary searches the reviewed lexicon and renders validated entries", async ({ page }) => {
+  await page.route("**/api/dictionary/lookup?*", async (route) => {
+    await route.fulfill({
+      contentType: "application/json",
+      body: JSON.stringify({
+        query: "سلام",
+        count: 1,
+        entries: [{
+          arabic: "سَلَامٌ",
+          transliteration: "salamun",
+          meaning: "peace",
+          partOfSpeech: "noun",
+          note: "Reviewed lesson entry.",
+          lexiconVersion: 1,
+        }],
+      }),
+    });
+  });
+  await page.goto("/dictionary");
+  await page.getByLabel("Word or meaning").fill("سلام");
+  await page.getByRole("button", { name: "Search" }).click();
+  await expect(page.getByRole("heading", { name: "سَلَامٌ" })).toBeVisible();
+  await expect(page.getByText("peace", { exact: true })).toBeVisible();
+  await expect(page).toHaveURL(/dictionary\?q=/);
+});
+
 test("tricky token deep link focuses the right sentence + token", async ({ page }) => {
   await page.goto("/lessons/greetings-1");
   // Mark the first token tricky.

@@ -72,14 +72,23 @@ export default function AiTutorButton({ contextPacket, initialTask }: Props) {
     const controller = new AbortController();
     controllerRef.current = controller;
     setState({ kind: "loading" });
-    if (mode.includes("device") && deviceStatus.kind === "downloadable") {
+    if (mode !== "only_in_cloud" && (deviceStatus.kind === "downloadable" || deviceStatus.kind === "downloading")) {
       setDeviceStatus({ kind: "downloading" });
       setDownloadProgress(0);
       // This call starts initializeDeviceModel synchronously in the click
       // handler to preserve Chrome's user-activation requirement.
-      void prepareDeviceModel((progress) => {
-        setDownloadProgress(progress);
-      }).then(setDeviceStatus);
+      const preparing = prepareDeviceModel(setDownloadProgress);
+      if (mode === "only_on_device") {
+        const prepared = await preparing;
+        if (controller.signal.aborted) return;
+        setDeviceStatus(prepared);
+        if (prepared.kind !== "ready") {
+          setState({ kind: "fallback", reason: "model_not_available", message: "On-device preparation did not complete. Curated lesson content remains available." });
+          return;
+        }
+      } else {
+        void preparing.then((prepared) => { if (!controller.signal.aborted) setDeviceStatus(prepared); });
+      }
     }
     const result = await explainWithAi({
       task,

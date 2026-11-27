@@ -3,6 +3,8 @@ import react from "@vitejs/plugin-react";
 
 export default defineConfig({
   plugins: [react()],
+  // Shared schemas and client modules must use the same configured Zod instance.
+  resolve: { dedupe: ["zod"] },
   envDir: "..",
   server: {
     port: 5173,
@@ -17,7 +19,7 @@ export default defineConfig({
   },
   build: {
     outDir: "dist",
-    sourcemap: true,
+    sourcemap: false,
     target: "es2022",
   },
 });

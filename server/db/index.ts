@@ -1,10 +1,6 @@
-/**
- * Database connection (postgres.js + Drizzle). Optional at runtime: when
- * DATABASE_URL is unset the server runs in anonymous local-first mode and
- * every /api/me route returns 503 feature_unavailable — the hackathon
- * learning loop is unaffected.
- */
+/** PostgreSQL connection for the read-only, versioned dictionary lexicon. */
 import { drizzle, type PostgresJsDatabase } from "drizzle-orm/postgres-js";
+import { sql as drizzleSql } from "drizzle-orm";
 import postgres from "postgres";
 import * as schema from "./schema.js";
 
@@ -16,16 +12,39 @@ let db: Db | null = null;
 export function getDb(): Db | null {
   if (db) return db;
   const url = process.env.DATABASE_URL;
-  if (!url) return null;
-  client = postgres(url, {
+  const socket = process.env.INSTANCE_UNIX_SOCKET;
+  const database = process.env.DB_NAME;
+  const username = process.env.DB_USER;
+  const password = process.env.DB_PASSWORD;
+  if (!url && !(socket && database && username && password)) return null;
+  const options = {
     max: 5,
     connect_timeout: 10,
     idle_timeout: 30,
-    // Never log queries containing values (could carry learner data).
     onnotice: () => {},
-  });
+  } as const;
+  client = url
+    ? postgres(url, options)
+    : postgres({
+        path: `${socket!}/.s.PGSQL.5432`,
+        database: database!,
+        user: username!,
+        password: password!,
+        ...options,
+      });
   db = drizzle(client, { schema });
   return db;
+}
+
+export async function checkDb(): Promise<boolean> {
+  const database = getDb();
+  if (!database) return false;
+  try {
+    await database.execute(drizzleSql`select 1`);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export async function closeDb(): Promise<void> {

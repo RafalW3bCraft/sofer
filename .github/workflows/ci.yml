@@ -41,8 +41,19 @@ jobs:
       - name: Unit + integration tests (Vitest)
         run: npm test
 
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Firestore rules emulator tests
+        run: npm run test:rules
+
       - name: Production build (client + server)
         run: npm run build
+
+      - name: Stage Firebase Hosting bundle
+        run: npm run stage:firebase
 
       - name: Hygiene (no secrets / forbidden paths)
         run: npm run hygiene
@@ -87,6 +98,14 @@ jobs:
 
       - name: Browser E2E tests
         run: npm run test:e2e
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Two-user social flows with Firebase emulators
+        run: npm run test:social
 
       - name: Upload Playwright report on failure
         if: failure()

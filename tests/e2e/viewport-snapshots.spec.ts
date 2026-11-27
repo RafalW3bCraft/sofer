@@ -16,7 +16,7 @@ const VIEWPORTS = [
   { name: "1440", width: 1440, height: 900 },
 ];
 
-const OUT_DIR = resolve("docs/release/screenshots");
+const OUT_DIR = resolve(process.env.SOFER_SCREENSHOT_DIR ?? "test-results/screenshots");
 
 test.beforeAll(() => {
   mkdirSync(OUT_DIR, { recursive: true });
