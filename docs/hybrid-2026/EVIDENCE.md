@@ -1,6 +1,6 @@
 # Release evidence — 2026-11-27
 
-This ledger separates local tests, real network observations and unverified claims. Deployed application/config source is `24bdc60010e2d9ae46109f79d75407ef9a021261`; baseline and branch details are in [STATUS](STATUS.md). Node 24.22.3; Firebase CLI 15.37.0.
+This ledger separates local tests, real network observations and unverified claims. Deployed application/config source is `24bdc60010e2d9ae46109f79d75407ef9a021261`; its exact tracked tree is public at `4672ba89e3969b40367bf8c6ec742ae7042a85e9`. Baseline and branch details are in [STATUS](STATUS.md). Node 24.22.3; Firebase CLI 15.37.0.
 
 | Check | Result and scope |
 | --- | --- |
@@ -20,6 +20,7 @@ This ledger separates local tests, real network observations and unverified clai
 | App Check browser evidence | Current headless reCAPTCHA Enterprise attestation returned 403, which is expected evidence only of an unsuitable automation context. End-to-end Firestore and Dictionary integration was verified with an official temporary debug-provider token that was immediately revoked. Historical branded-browser token evidence is not substituted for a current genuine attestation |
 | On-device attempt | Chromium 156.0.8078.4 exposes an echo-only Prompt API, not a real model. Its preparation/availability signals were misleading; compact input reached the echo output, which strict validation rejected. Headless/unbranded Chromium is now gated out, hybrid modes use cloud there, and device-only never silently uploads. No genuine Nano result exists |
 | Domain | Apex A 199.36.158.100; Hosting ownership/host/certificate ACTIVE; HTTPS/HSTS; www NXDOMAIN |
+| Public source | Exact 178-file tracked release tree published to public `main` and `release/firebase-hybrid-2026` at commit `4672ba89e3969b40367bf8c6ec742ae7042a85e9`; `.env`, temporary evidence and deployment secrets are excluded |
 
 Hosting release `1e8c8376534f5e6d` and rollback details are recorded in [deployment](DEPLOYMENT.md). The final public smoke at 10:59:53 UTC passed all eleven routes, the guest learning flow and responsive/error checks after the pinned-rewrite 503 and two accessibility defects were corrected. It is repeatable with `SOFER_SMOKE_URL=https://aisofer.tech node scripts/verify-hosting.mjs`; generated results/screenshots stay in ignored `test-results/hosting/`. Live social tests used real services, not intercepted responses. The cloud request was real and received a real 429; its safe fallback is not evidence of an AI answer.
 

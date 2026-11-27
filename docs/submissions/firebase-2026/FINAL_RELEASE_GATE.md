@@ -15,7 +15,7 @@
 | Arabic educator review of draft expansion | OWNER ACTION REQUIRED; drafts excluded |
 | Dictionary UI, API, container and PostgreSQL migration | LIVE VERIFIED |
 | www alias | Intentionally unconfigured; not required |
-| Final public source push | OWNER ACTION REQUIRED; no push performed |
+| Final public source push | COMPLETE: public `main` and release branch at `4672ba89e3969b40367bf8c6ec742ae7042a85e9` |
 | Eligibility, <=3-minute video and Devpost submit | OWNER ACTION REQUIRED |
 | Contest acceptance | NOT SUBMITTED |
 

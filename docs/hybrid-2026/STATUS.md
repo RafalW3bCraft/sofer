@@ -2,7 +2,7 @@
 
 **Live:** https://aisofer.tech · https://sofer-ai.web.app. Firebase release branch: `release/firebase-hybrid-2026`.
 
-Baseline audit: `02031c26afd61aa01fd23e8c554ebaaf31c56211`. Owner checkpoint `192a34654b7cb3843617030a6fb74466a63f2363` preserved. Previous deployed source checkpoint: `967e0db`. Recovered release and Dictionary backend commit: `e69e5ac`. Final deployed application/config source: `24bdc60010e2d9ae46109f79d75407ef9a021261`.
+Baseline audit: `02031c26afd61aa01fd23e8c554ebaaf31c56211`. Owner checkpoint `192a34654b7cb3843617030a6fb74466a63f2363` preserved. Previous deployed source checkpoint: `967e0db`. Recovered release and Dictionary backend commit: `e69e5ac`. Final deployed application/config source: `24bdc60010e2d9ae46109f79d75407ef9a021261`. The exact tracked release tree was published to public `main` and `release/firebase-hybrid-2026` as `4672ba89e3969b40367bf8c6ec742ae7042a85e9`.
 
 | Area | Current status |
 | --- | --- |
@@ -15,7 +15,7 @@ Baseline audit: `02031c26afd61aa01fd23e8c554ebaaf31c56211`. Owner checkpoint `19
 | Quality checks | 95 unit/integration pass, 2 optional checks skipped in the general run; both PostgreSQL checks pass separately on PostgreSQL 17; 10 rules, 43 browser, and one two-user emulator scenario pass |
 | Content | 3 original trusted lessons / 7 sentences; 9 draft lessons / 41 sentences excluded from grading and AI grounding; no new educator review |
 | Dictionary | LIVE VERIFIED: same-origin App Check protected API, Cloud Run revision `sofer-api-00001-nck`, PostgreSQL 17 connectivity and the reviewed 17-entry lexicon |
-| Submission | NOT SUBMITTED: successful cloud/on-device output, public source update, eligibility and actual <=3-minute YouTube video remain required |
+| Submission | NOT SUBMITTED: public source is current; successful cloud/on-device output, eligibility and actual <=3-minute YouTube video remain required |
 | Anna | Separate implementation branch/worktree; native local harness and six tests pass; no real host AI, Marketplace or grant qualification claim |
 
 `www.aisofer.tech` is intentionally not configured. `ifdeal.tech` serves the separate DealPilot product and is outside Sofer's deployment scope; it must remain untouched.

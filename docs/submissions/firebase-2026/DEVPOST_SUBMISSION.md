@@ -16,4 +16,4 @@
 
 **Existing work disclosure.** This improves a pre-existing MIT-licensed learning app. See CHANGELOG.md and the repository disclosure; do not claim all code was written during the event.
 
-**Links:** [app](https://aisofer.tech), [repository](https://github.com/RafalW3bCraft/sofer). Video URL: OWNER ACTION REQUIRED. Successful hybrid output: pending. Submission: NOT SUBMITTED. Owner must ensure the final public repository includes this release before submitting.
+**Links:** [app](https://aisofer.tech), [repository](https://github.com/RafalW3bCraft/sofer). The verified release source is public at commit `4672ba89e3969b40367bf8c6ec742ae7042a85e9`. Video URL: OWNER ACTION REQUIRED. Successful hybrid output: pending. Submission: NOT SUBMITTED.

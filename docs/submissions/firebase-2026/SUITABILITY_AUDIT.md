@@ -16,6 +16,6 @@
 1. Obtain approval for a few bounded cloud requests; verify an actual response, source, schema and graceful failure on the deployed app. Do not disable App Check to make the test pass.
 2. Use supported desktop Chrome to prepare and run the real device model on the same trusted sentence. Record the SDK source and observations. If unavailable, report the limitation and resolve it before claiming hybrid runtime.
 3. Record the <=3-minute English demo using [script](VIDEO_SCRIPT.md). Lead with learning, spend most proof time on cloud/device behavior, briefly show progress/social features only if time remains.
-4. Publish the verified release to the public repository, confirm license/disclosure and owner eligibility, add the real YouTube URL, and submit before the verified deadline. Final review: [gate](FINAL_RELEASE_GATE.md).
+4. The verified release is public. Confirm owner eligibility, add the real YouTube URL, and submit before the verified deadline. Final review: [gate](FINAL_RELEASE_GATE.md).
 
 Nine unreviewed draft lessons stay excluded. Optional dictionary deployment and a broader social roadmap are lower priority than genuine hybrid proof. Community and Messenger are now live-tested, but neither establishes educational quality or hackathon acceptance.
