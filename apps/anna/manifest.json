@@ -1,0 +1,45 @@
+{
+  "schema": 4,
+  "required_executas": [
+    {
+      "tool_id": "tool-dev-sofer-sentence-coach"
+    }
+  ],
+  "tags": [
+    "education",
+    "arabic",
+    "language-learning"
+  ],
+  "ui": {
+    "bundle": {
+      "format": "static-spa",
+      "entry": "index.html",
+      "external_origins": []
+    },
+    "views": [
+      {
+        "name": "main",
+        "title": "Sofer Sentence Coach",
+        "default": true,
+        "default_size": {
+          "w": 760,
+          "h": 820
+        },
+        "min_size": {
+          "w": 320,
+          "h": 480
+        }
+      }
+    ],
+    "csp_overrides": {},
+    "state_merge": "last_writer_wins",
+    "form_factors": [
+      "desktop",
+      "mobile"
+    ]
+  },
+  "dev": {
+    "seed_storage": {},
+    "user_id": 1
+  }
+}

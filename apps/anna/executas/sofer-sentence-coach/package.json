@@ -1,0 +1,12 @@
+{
+  "name": "tool-dev-sofer-sentence-coach",
+  "version": "0.1.0",
+  "description": "Executa plugin: sofer-sentence-coach",
+  "type": "module",
+  "bin": {
+    "tool-dev-sofer-sentence-coach": "./plugin.mjs"
+  },
+  "executa": {
+    "tool_id": "tool-dev-sofer-sentence-coach"
+  }
+}

@@ -1,0 +1,151 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #272923;
+  background: #f8f7f3;
+  line-height: 1.6;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+main {
+  max-width: 760px;
+  padding: 24px;
+  margin: auto;
+}
+h1 {
+  line-height: 1.2;
+  font-size: 2rem;
+}
+h2 {
+  font-size: 1.25rem;
+}
+.eyebrow {
+  color: #285e5a;
+  font-weight: 700;
+}
+.card {
+  border: 1px solid #d8d9d2;
+  border-radius: 12px;
+  padding: 20px;
+  background: white;
+  margin: 20px 0;
+}
+label {
+  display: block;
+  margin: 12px 0;
+}
+select,
+textarea,
+button {
+  font: inherit;
+}
+select,
+textarea {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #747a70;
+  border-radius: 6px;
+  background: white;
+  color: inherit;
+}
+textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+button {
+  padding: 10px 16px;
+  border: 1px solid #326d66;
+  border-radius: 7px;
+  background: #326d66;
+  color: white;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+:focus-visible {
+  outline: 3px solid #184945;
+  outline-offset: 3px;
+}
+#arabic {
+  font-size: 2rem;
+}
+#status {
+  padding: 12px;
+  background: #e6f0ed;
+}
+#coach-error {
+  color: #9c2222;
+}
+#coach-error:empty {
+  display: none;
+}
+.help,
+small,
+footer {
+  font-size: 0.9rem;
+  color: #53594f;
+}
+dt {
+  font-size: 1.25rem;
+}
+dd {
+  margin-inline-start: 16px;
+}
+fieldset {
+  border: 0;
+  padding: 0;
+}
+fieldset label {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+}
+input[type="radio"] {
+  flex-shrink: 0;
+}
+button,
+select,
+textarea {
+  max-width: 100%;
+}
+@media (max-width: 420px) {
+  main {
+    padding: 14px;
+  }
+  .card {
+    padding: 14px;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    background: #171b18;
+    color: #ebeee7;
+  }
+  .card,
+  select,
+  textarea {
+    background: #222a24;
+    color: inherit;
+    border-color: #657365;
+  }
+  .help,
+  small,
+  footer {
+    color: #c4cec1;
+  }
+  .eyebrow {
+    color: #a7dad0;
+  }
+  #status {
+    background: #243c35;
+  }
+  #coach-error {
+    color: #ffb5b5;
+  }
+}

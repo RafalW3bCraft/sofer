@@ -1,0 +1,9 @@
+{
+  "slug": "sofer-sentence-coach",
+  "name": "Sofer Sentence Coach",
+  "version": "0.1.0",
+  "executa_type": "tool",
+  "description": "Grounded Arabic explanations using Anna host sampling and canonical comprehension grading.",
+  "tool_id": "tool-dev-sofer-sentence-coach",
+  "type": "node"
+}

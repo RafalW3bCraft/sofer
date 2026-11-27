@@ -29,7 +29,7 @@ Production is live at **https://aisofer.tech**. Firebase deployment files live i
 
 Community provides public learner discussions with authenticated posting, replies, reporting and message removal. Messenger provides two-member realtime conversations, contact codes and blocking. User-written content is separate from reviewed curriculum. See [social operations and limits](docs/community/OPERATIONS.md).
 
-Documentation is under [docs/](docs/INDEX.md), including [development and verification](docs/DEVELOPMENT.md). Application code remains in `client/`, `server/` and `shared/`; tests in `tests/`; reusable tooling in `scripts/`. Anna is developed in a separate branch/worktree to protect the Firebase release.
+Documentation is under [docs/](docs/INDEX.md), including [development and verification](docs/DEVELOPMENT.md). Application code remains in `client/`, `server/` and `shared/`; tests in `tests/`; reusable tooling in `scripts/`. Anna is developed in this separate feature branch/worktree to protect the Firebase release; see the [native Anna edition](docs/anna/README.md).
 
 ## Learning content and features
 

@@ -1,0 +1,33 @@
+name: Anna native app
+on:
+  push:
+    branches: [feature/anna-sentence-coach]
+  pull_request:
+    paths: ['apps/anna/**', 'docs/anna/**', '.github/workflows/anna.yml', 'client/src/content/lessons.json']
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npm --prefix apps/anna ci
+      - run: npm --prefix apps/anna run sync:curriculum
+      - name: Check packaged curriculum is current
+        run: git diff --exit-code -- apps/anna/bundle/curriculum.json apps/anna/executas/sofer-sentence-coach/curriculum.json
+      - run: npm --prefix apps/anna run validate
+      - run: npm --prefix apps/anna test
+      - run: npx playwright install --with-deps chromium
+      - run: python3 -m pip install uv==0.12.10
+      - name: Official native harness without LLM calls
+        run: |
+          npm --prefix apps/anna run dev:offline -- --port 5300 --no-watch > /tmp/sofer-anna-harness.log 2>&1 &
+          ANNA_PID=$!
+          trap 'kill $ANNA_PID 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do
+            curl -fsS http://127.0.0.1:5300/ > /dev/null && break
+            sleep 1
+          done
+          ANNA_SMOKE_URL=http://127.0.0.1:5300 node apps/anna/scripts/verify-local.mjs

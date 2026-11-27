@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sofer Sentence Coach</title>
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="eyebrow">Sofer · Anna edition</p>
+        <h1>Understand one Arabic sentence</h1>
+        <p>
+          A grounded AI explanation, followed by a curated comprehension check.
+        </p>
+      </header>
+      <p id="status" role="status">Connecting to Anna…</p>
+      <section aria-label="Choose a sentence" class="card">
+        <label>Lesson<select id="lesson"></select></label
+        ><label>Sentence<select id="sentence"></select></label>
+        <p id="arabic" lang="ar" dir="rtl"></p>
+        <p id="translation"></p>
+        <details>
+          <summary>Word meanings</summary>
+          <dl id="tokens"></dl>
+        </details>
+      </section>
+      <form id="coach-form" class="card">
+        <h2>Ask your sentence coach</h2>
+        <label
+          >Your question (optional)<textarea
+            id="question"
+            maxlength="500"
+            placeholder="What should I notice about this sentence?"
+          ></textarea>
+        </label>
+        <p class="help">
+          Anna processes this sentence and your question through its host AI. Do
+          not include personal information. Generated explanations may be wrong;
+          curated translations and answer keys remain authoritative.
+        </p>
+        <button id="ask" disabled>Explain with Anna AI</button>
+        <p id="coach-error" role="alert"></p>
+        <div id="coach-output" hidden>
+          <h3>AI explanation</h3>
+          <p id="explanation"></p>
+          <p id="next-step"></p>
+          <small id="source"></small>
+        </div>
+      </form>
+      <form id="answer-form" class="card">
+        <h2>Check your understanding</h2>
+        <fieldset id="answers"><legend id="prompt"></legend></fieldset>
+        <button id="check" disabled>Check answer</button>
+        <p id="feedback" role="status"></p>
+      </form>
+      <section class="card">
+        <h2>Your practice</h2>
+        <p id="progress">No saved practice yet.</p>
+        <button type="button" id="clear" disabled>
+          Clear Anna practice history</button
+        ><span id="clear-confirm" hidden
+          ><button type="button" id="confirm-clear">Confirm clear</button>
+          <button type="button" id="cancel-clear">Cancel</button></span
+        >
+        <p class="help">
+          Saved in this Anna app's storage after your answer. This edition does
+          not currently link or upload progress to your Firebase account.
+          Clearing removes this app's practice history only.
+        </p>
+      </section>
+      <footer>
+        Original Sofer curriculum · MIT licensed · Three trusted lessons, seven
+        sentences. Draft lessons are excluded.
+      </footer>
+    </main>
+  </body>
+</html>

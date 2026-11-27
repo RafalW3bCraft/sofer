@@ -13,7 +13,7 @@ Read [current status](hybrid-2026/STATUS.md) first, then [evidence](hybrid-2026/
 | Archive provenance and adaptation | [Source adaptation](community/ARCHIVE_ADAPTATION.md) |
 | Messaging privacy/moderation/limits | [Social operations](community/OPERATIONS.md) |
 | Judge audit and completion priorities | [Suitability audit](submissions/firebase-2026/SUITABILITY_AUDIT.md) |
-| Anna native edition | [Separate branch status](submissions/anna-2026/README.md) |
+| Anna native edition | [Implementation and validation](anna/README.md), [Marketplace draft](anna/MARKETPLACE_SUBMISSION.md), [maintenance](anna/MAINTENANCE.md), [separate branch status](submissions/anna-2026/README.md) |
 | Submit | [Release gate](submissions/firebase-2026/FINAL_RELEASE_GATE.md), [Devpost draft](submissions/firebase-2026/DEVPOST_SUBMISSION.md), [video script](submissions/firebase-2026/VIDEO_SCRIPT.md), [judge guide](submissions/firebase-2026/JUDGE_GUIDE.md) |
 
 Obsolete planning and duplicate reports were consolidated; their history remains in Git. Only README.md stays at the repository root. Local credentials, private context and generated evidence remain ignored.
