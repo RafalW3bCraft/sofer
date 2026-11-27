@@ -16,7 +16,8 @@
 | Dictionary UI, API, container and PostgreSQL migration | LIVE VERIFIED |
 | www alias | Intentionally unconfigured; not required |
 | Final public source push | COMPLETE: public `main` and release branch at `4672ba89e3969b40367bf8c6ec742ae7042a85e9` |
-| Eligibility, <=3-minute video and Devpost submit | OWNER ACTION REQUIRED |
+| <=3-minute submission video artifact | COMPLETE LOCALLY: 2:45.73 MP4, English voice/captions, thumbnail and upload copy |
+| Eligibility, public YouTube upload and Devpost submit | OWNER ACTION REQUIRED |
 | Contest acceptance | NOT SUBMITTED |
 
 Hosting and backend availability are complete. Hackathon submission readiness is not complete until successful hybrid evidence and the owner submission requirements are satisfied. Anna approval/publication/grant status is independent.

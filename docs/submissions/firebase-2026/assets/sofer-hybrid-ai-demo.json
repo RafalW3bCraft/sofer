@@ -1,0 +1,42 @@
+{
+  "video": "docs/submissions/firebase-2026/assets/sofer-hybrid-ai-demo.mp4",
+  "captions": "docs/submissions/firebase-2026/assets/sofer-hybrid-ai-demo.en.srt",
+  "thumbnail": "docs/submissions/firebase-2026/assets/sofer-hybrid-ai-demo-thumbnail.png",
+  "duration_seconds": 165.73,
+  "size_bytes": 6262968,
+  "resolution": "1280x720",
+  "video_codec": "H.264",
+  "audio_codec": "AAC",
+  "scenes": [
+    {
+      "id": "01-introduction",
+      "duration": 20.0
+    },
+    {
+      "id": "02-deterministic-learning",
+      "duration": 23.4
+    },
+    {
+      "id": "03-hybrid-boundary",
+      "duration": 39.0
+    },
+    {
+      "id": "04-practice-progress-dictionary",
+      "duration": 23.9
+    },
+    {
+      "id": "05-community-messenger",
+      "duration": 23.0
+    },
+    {
+      "id": "06-architecture-close",
+      "duration": 36.4
+    }
+  ],
+  "caption_cues": 36,
+  "sha256": {
+    "video": "02ab855c93aeb0d6496d5d4cef24ffbc8b8a23bea78cb0ef375e1da8f305c32c",
+    "captions": "b478d06649ac225f6b5ede623d5d4e6f2c9ba309fcb5b55916be8eee0a20a1ea",
+    "thumbnail": "bcd56835bff57f4f1a3f324a664f32212fcb87aa72a10342a60bab40f2fb1f00"
+  }
+}
