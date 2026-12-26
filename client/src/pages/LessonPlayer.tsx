@@ -8,6 +8,7 @@ import {
   tokenId,
 } from "../../../shared/schemas";
 import SentenceArea from "../components/SentenceArea";
+import ReadingCoach from "../components/ReadingCoach";
 import TokenPanel from "../components/TokenPanel";
 import AiTutorButton from "../components/AiTutorButton";
 import { buildTutorContext } from "../lib/ai/contextBuilder";
@@ -278,6 +279,11 @@ export default function LessonPlayer() {
         initialTask="explain_sentence"
         contextPacket={buildTutorContext({ lesson, sentence })}
       />}
+
+      {lesson.reviewStatus !== "draft" && selection.kind === "token" && currentToken && (
+        <ReadingCoach key={lesson.id + "/" + sentence.id + "/" + selection.tokenIndex}
+          lesson={lesson} sentence={sentence} token={currentToken} />
+      )}
 
       {selection.kind === "token" && currentToken && (
         <TokenPanel

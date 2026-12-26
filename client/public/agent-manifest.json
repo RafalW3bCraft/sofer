@@ -1,0 +1,37 @@
+{
+  "brand": "Sofer",
+  "networks": [
+    {
+      "name": "reading",
+      "front_man": "guide",
+      "hocon": "./reading.network.json",
+      "description": "Explore the words of the current Arabic sentence and compare their grammatical roles.",
+      "sample_queries": [
+        "What does this word mean?",
+        "How does its grammar work?",
+        "Where can I see a similar word?"
+      ]
+    }
+  ],
+  "peer_policy": {
+    "mode": "closed"
+  },
+  "allowed_peers": [],
+  "actions": {
+    "agentTools": [
+      "read_word",
+      "find_example"
+    ],
+    "effects": {
+      "read": [
+        "read_word",
+        "find_example"
+      ]
+    }
+  },
+  "inference": {
+    "adapter": "Sofer on-device tutor",
+    "mode": "only_on_device",
+    "fallback": "Show authored evidence only. No model fallback."
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "metadata": {
+    "name": "reading",
+    "description": "Explore the words of the current Arabic sentence and compare their grammatical roles.",
+    "sample_queries": [
+      "What does this word mean?",
+      "How does its grammar work?",
+      "Where can I see a similar word?"
+    ]
+  },
+  "llm_config": {
+    "model_name": "gemini-nano"
+  },
+  "tools": [
+    {
+      "name": "guide",
+      "function": {
+        "description": "Route the selected word to meaning, grammar or comparison. Use only the current reviewed lesson.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "input": {
+              "type": "string",
+              "description": "The selected reading task."
+            }
+          },
+          "required": [
+            "input"
+          ]
+        }
+      },
+      "instructions": "Route the selected word to meaning, grammar or comparison. Use only the current reviewed lesson.",
+      "tools": [
+        "meaning",
+        "grammar",
+        "compare"
+      ]
+    },
+    {
+      "name": "meaning",
+      "function": {
+        "description": "Explain the selected word using its authored gloss. Keep the answer short.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "input": {
+              "type": "string",
+              "description": "The selected reading task."
+            }
+          },
+          "required": [
+            "input"
+          ]
+        }
+      },
+      "instructions": "Explain the selected word using its authored gloss. Keep the answer short.",
+      "tools": [
+        "website_read_word"
+      ]
+    },
+    {
+      "name": "grammar",
+      "function": {
+        "description": "Explain the role of the word in this sentence using its grammar note.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "input": {
+              "type": "string",
+              "description": "The selected reading task."
+            }
+          },
+          "required": [
+            "input"
+          ]
+        }
+      },
+      "instructions": "Explain the role of the word in this sentence using its grammar note.",
+      "tools": [
+        "website_read_word"
+      ]
+    },
+    {
+      "name": "compare",
+      "function": {
+        "description": "Find a different word with the same part of speech and compare its use. Say if there is none.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "input": {
+              "type": "string",
+              "description": "The selected reading task."
+            }
+          },
+          "required": [
+            "input"
+          ]
+        }
+      },
+      "instructions": "Find a different word with the same part of speech and compare its use. Say if there is none.",
+      "tools": [
+        "website_read_word",
+        "website_find_example"
+      ]
+    },
+    {
+      "name": "website_read_word",
+      "toolbox": "website_read_word"
+    },
+    {
+      "name": "website_find_example",
+      "toolbox": "website_find_example"
+    }
+  ]
+}

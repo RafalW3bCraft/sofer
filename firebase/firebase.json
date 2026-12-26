@@ -109,6 +109,19 @@
         ]
       },
       {
+        "source": "/{agent-manifest.json,reading.network.json,links.json}",
+        "headers": [
+          {
+            "key": "Access-Control-Allow-Origin",
+            "value": "*"
+          },
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      },
+      {
         "source": "/index.html",
         "headers": [
           {
